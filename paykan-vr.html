@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>پیکان‌تاز تهران</title>
+<title>پیمان ایرونی</title>
 <meta name="claude:search" content="بازی سه‌بعدی ماشین‌سواری و مسابقه در شهری به سبک تهران با یک پیکان، در حال‌وهوای بازی‌های مسابقه خیابانی. با رقیب‌ها مسابقه بده، نیترو بزن یا آزاد بگرد. برج آزادی، برج میلاد و کوه دماوند در منظره‌اند.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;900&display=swap" rel="stylesheet">
@@ -16,6 +16,9 @@ canvas{display:block}
 #vrbtn{padding:5px 16px;font-size:13px;margin:4px;background:#6a1fb0;color:#fff}
 #vrbtn2{position:fixed;display:none;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;border:0;border-radius:10px;padding:7px 14px;background:#6a1fb0;color:#fff;font:700 14px Vazirmatn,Tahoma}
 #vrmsg{position:fixed;display:none;left:8%;right:8%;top:52px;z-index:20;background:#000d;color:#fff;padding:12px;border-radius:12px;text-align:center;direction:rtl;font:500 14px Vazirmatn,Tahoma}
+#stealth{position:fixed;display:none;left:50%;top:8px;transform:translateX(-50%);z-index:3;background:#000a;color:#fff;border-radius:10px;padding:5px 12px;text-align:center;direction:rtl;font:700 13px Vazirmatn,Tahoma}
+#stealth .bar{width:150px;height:9px;background:#fff3;border-radius:6px;margin:3px auto;overflow:hidden;direction:ltr}#stealth .bar i{display:block;height:100%}
+#quiet{position:fixed;display:none;left:14px;top:140px;z-index:4;border:2px solid #fff8;border-radius:24px;padding:10px 16px;background:#0008;color:#fff;font:700 15px Vazirmatn,Tahoma}#quiet.on{background:#1b8f4a}
 </style>
 </head>
 <body>
@@ -67,14 +70,15 @@ canvas{display:block}
 #menu p{font-size:13px;line-height:1.9;max-width:340px}
 </style>
 <button id="vrbtn2" type="button" title="VR">🥽 VR</button><div id="vrmsg" role="status"></div>
+<div id="stealth"></div><button id="quiet" type="button"></button>
 <div id="menu">
-  <h1>پیکان‌تاز تهران</h1>
+  <h1>پیمان ایرونی</h1>
   <p id="result">گاز بده! اگر سرعتت کم شود، هیولا می‌بلعدت.</p>
   <div id="colors"></div>
   <button id="race">🏁 مسابقه با ۳ رقیب</button>
   <button id="free" class="alt">🚗 گشت‌وگذار آزاد</button>
   <button id="vrbtn" type="button">🥽 بازی با VR</button>
-  <p>کیبورد: جهت‌ها یا WASD، نیترو Shift، ترمز دستی Space<br>موبایل: دکمه‌های روی صفحه (گوشی را افقی بگیر)</p>
+  <p>کیبورد: جهت‌ها یا WASD، نیترو Shift، ترمز دستی Space<br>موبایل: دکمه‌های روی صفحه (گوشی را افقی بگیر)<br>دستهٔ بازی: یک دکمه را بزن تا شناخته شود</p>
 </div>
 
 <script>
@@ -1268,20 +1272,20 @@ const faceTex=gl.createTexture();let faceReady=false;
 let npcA=-Math.PI/2,npcHead=0;
 /* ---- getting out, walking, getting back in ---- */
 const nearHome=()=>Math.abs(P.x-HOME.x)<24&&Math.abs(P.z-HOME.z)<26;
-const DEST=()=>goal&&!safe?HOME:!safe?null:ST.s=='ride'?HOME:['done','chips','pay','ask2','deal'].includes(ST.s)?STORE:null;
-const canExit=()=>(mode=='race'||mode=='free')&&safe&&eat<0&&Math.abs(P.v)<10&&(nearHome()||(atStore()&&(shopping()||ST.s=='ride')));
+const DEST=()=>goal&&!safe?HOME:!safe?null:ST.s=='ride'||ST.s=='return'?HOME:['done','chips','pay','ask2','deal','errand'].includes(ST.s)?STORE:null;
+const canExit=()=>(mode=='race'||mode=='free')&&safe&&eat<0&&Math.abs(P.v)<10&&(nearHome()||(atStore()&&(shopping()||ST.s=='ride'||STALKS.includes(ST.s)||ST.s=='errand')));
 const nearCar=()=>Math.hypot(WK.x-P.x,WK.z-P.z)<5.5;
 function exitCar(){if(!canExit())return;
  const pl=atStore()?STORE:HOME;WK.place=pl==STORE?'store':'home';driveMode=mode;mode='foot';P.v=0;P.st=0;P.x=9;P.z=Math.max(pl.z-(pl==HOME?1.5:13),Math.min(pl.z+(pl==HOME?1.5:13),P.z));P.a=Math.cos(P.a)>=0?0:Math.PI;
- Object.assign(WK,{x:13,z:P.z,a:Math.atan2(24-13,-(pl.z-P.z)),pitch:0});if(pl==STORE){getStore();getMehdi();MH.trail=[[26.2,-171.8],[26.2,-176]]}else{getNpc();car.x=11;car.z=P.z;if(ST.s=='ride'){go('arrive');getMehdi();Object.assign(MH,{x:12,z:P.z+2,trail:[],path:[],sit:false,lie:false});Object.assign(PA,{x:NP.x,z:NP.z,a:Math.PI/2,path:[]});EX.door=-1.5}}footUI(true)}
+ Object.assign(WK,{x:13,z:P.z,a:Math.atan2(24-13,-(pl.z-P.z)),pitch:0});if(pl==STORE){getStore();getMehdi();MH.trail=[[26.2,-171.8],[26.2,-176]];if(ST.s=='errand')go('sneak');resetStalk()}else{if(ST.s=='return'){go('give');EX.door=-1.5}getNpc();car.x=11;car.z=P.z;if(ST.s=='ride'){go('arrive');getMehdi();Object.assign(MH,{x:12,z:P.z+2,trail:[],path:[],sit:false,lie:false});Object.assign(PA,{x:NP.x,z:NP.z,a:Math.PI/2,path:[]});EX.door=-1.5}}footUI(true)}
 function enterCar(){if(mode!='foot'||!nearCar()||sitting())return;
  if(ST.s=='deal'&&Math.hypot(MH.x-P.x,MH.z-P.z)>9){$('msg').textContent='صبر کن مهدی برسه';flashT=1.5;return}
- if(inEp()&&ST.s!='arrive')return;if(ST.s=='arrive'){go('ride')}
+ if(inEp()&&!['arrive','errand','sneak','escape','return','armed'].includes(ST.s))return;if(ST.s=='escape')go('return');if(ST.s=='arrive'){go('ride')}
  mode=driveMode;camA=P.a;footUI(false);if(ST.s=='deal'){go('ride');$('msg').textContent='مهدی سوار شد: بزن بریم!';flashT=3}}
 function footUI(on){flashT=0;$('msg').textContent='';$('bg').textContent=on?'جلو':'گاز';$('bb').textContent=on?'عقب':'ترمز';$('bn').style.display=on?'none':'';$('speed').style.visibility=on?'hidden':'';for(const i of['bm','bro','bao','bsh','bcc']){const e=$(i);if(e)e.style.display=on?'none':''}}
 function walk(dt){
- const turn=((K.ArrowRight||T.br)?1:0)-((K.ArrowLeft||T.bl)?1:0),fw=VRon?vr.my:((K.ArrowUp||K.KeyW||T.bg)?1:0)-((K.ArrowDown||K.KeyS||T.bb)?1:0),side=VRon?vr.mx:(K.KeyD?1:0)-(K.KeyA?1:0);
- WK.a+=turn*2*dt;const speed=(VRon?3.8:K.ShiftLeft?9:5.2)*dt,s=Math.sin(WK.a),c=Math.cos(WK.a),l=VRon?Math.max(1,Math.hypot(fw,side)):Math.hypot(fw,side)||1;
+ const turn=((K.ArrowRight||T.br)?1:0)-((K.ArrowLeft||T.bl)?1:0),fw=VRon?vr.my:PAD.fw||((K.ArrowUp||K.KeyW||T.bg)?1:0)-((K.ArrowDown||K.KeyS||T.bb)?1:0),side=VRon?vr.mx:PAD.side||(K.KeyD?1:0)-(K.KeyA?1:0);
+ WK.a+=turn*2*dt;if(stalking()&&STK.s=='kill')return;const speed=(VRon?3.8:K.ShiftLeft?9:stalking()&&STK.quiet?2.6:5.2)*dt,s=Math.sin(WK.a),c=Math.cos(WK.a),l=VRon||PAD.fw||PAD.side?Math.max(1,Math.hypot(fw,side)):Math.hypot(fw,side)||1;
 WK.indoor=WK.x>24.6&&WK.x<56&&mode=='foot';
  if(lying()){if(!VRon)WK.a=Math.max(Math.PI-1,Math.min(Math.PI+1,WK.a));WK.x=BED.me;WK.z=-422.9;WK.pitch=Math.max(.2,WK.pitch);if(gain)gain.gain.value=0;return}
  if(sitting()){if(!VRon)WK.a=Math.max(Math.PI-.95,Math.min(Math.PI+.95,WK.a));WK.x=31.5;WK.z=-418.2;if(gain)gain.gain.value=0;return}
@@ -1309,9 +1313,9 @@ function tags(VP){
 
 /* ---------- the story inside the house ---------- */
 const ST={s:'greet',t:0,near:false},NP={x:35.5,z:-420,tx:35.5,tz:-420};
-const resetStory=()=>{resetMehdi();resetEp();Object.assign(PA,{x:35.5,z:-420,a:0,path:[],sit:false,lie:false,load:false,lock:false,moving:false});Object.assign(MH,{path:[],sit:false,lie:false,box:false});$('fade').style.opacity=0;ST.s='greet';ST.t=0;ST.near=false;Object.assign(NP,{x:35.5,z:-420,tx:35.5,tz:-420})};
+const resetStory=()=>{resetStalk(true);resetMehdi();resetEp();Object.assign(PA,{x:35.5,z:-420,a:0,path:[],sit:false,lie:false,load:false,lock:false,moving:false});Object.assign(MH,{path:[],sit:false,lie:false,box:false});$('fade').style.opacity=0;ST.s='greet';ST.t=0;ST.near=false;Object.assign(NP,{x:35.5,z:-420,tx:35.5,tz:-420})};
 const sitting=()=>['serve','news','off','ask','tv2','tvoff2'].includes(ST.s);
-const tvOn=()=>ST.s=='news'||ST.s=='tv2'||ST.s=='morning';
+const tvOn=()=>['news','tv2','morning','crave','promise'].includes(ST.s);
 const NEWS=['بینندگان عزیز، خبر فوری! یه هیولای بزرگِ سیاه و بنفش توی شهر دیده شده.','این تصاویر رو ببینید؛ داره به ماشین‌ها حمله می‌کنه!','با دست‌های تیغ‌مانندش ماشین‌ها رو بلند می‌کنه و می‌خوره!','تا اطلاع ثانوی، لطفاً توی خونه‌هاتون بمونید.'];
 function go(s){ST.s=s;ST.t=0}
 const hDist=(x,z)=>Math.hypot(WK.x-x,WK.z-z);
@@ -1329,16 +1333,16 @@ function action(){if(mode!='foot')return null;
  if(ST.s=='invite'&&hDist(31.5,-418.2)<3)return['🪑 بشین',()=>{go('serve');Object.assign(WK,{a:Math.PI,pitch:.02})}];
  if(ST.s=='ask')return['👍 باشه، می‌خرم',()=>{go('done');Object.assign(WK,{x:29.6,z:-418.2,a:Math.PI/2,pitch:0})}];
  return null}
-function story(dt){const inside=WK.x>24.3&&mode=='foot';
+function story(dt){const inside=WK.x>24.3&&mode=='foot';zfStep(dt);
  if(ST.s=='greet'){if(inside&&hDist(NP.x,NP.z)<7)ST.near=true;if(ST.near)ST.t+=dt;if(ST.t>6)go('fetch')}
  else ST.t+=dt;
- if(inEp()){epStory(dt);return}
+ if(inEp()){epStory(dt);stalkStep(dt);return}
  if(ST.s=='invite'){NP.tx=33.4;NP.tz=-418.9}
  if(ST.s=='serve'){const t=ST.t;if(t<2.6){NP.tx=33.2;NP.tz=-415.9}else if(t<5){NP.tx=33;NP.tz=-418}else{NP.tx=34.6;NP.tz=-416.4}if(t>7)go('news')}
  if(ST.s=='news'&&ST.t>24)go('off');
  if(ST.s=='off'&&ST.t>6)go('ask');
  if(ST.s=='pay'&&ST.t>4)go('ask2');
- const dx=NP.tx-NP.x,dz=NP.tz-NP.z,d=Math.hypot(dx,dz),k=Math.min(d,1.7*dt);NP.moving=d>.08;if(NP.moving){NP.x+=dx/d*k;NP.z+=dz/d*k;NP.a=Math.atan2(-dx,dz)}}
+ const dx=NP.tx-NP.x,dz=NP.tz-NP.z,d=Math.hypot(dx,dz),k=Math.min(d,1.7*dt);NP.moving=d>.08&&!zapped('پرهام');if(NP.moving){NP.x+=dx/d*k;NP.z+=dz/d*k;NP.a=Math.atan2(-dx,dz)}}
 /* what is being said, shown at the bottom */
 function line(){const P_='پرهام',s=ST.s;
  if(inEp())return epLine();
@@ -1359,7 +1363,7 @@ function line(){const P_='پرهام',s=ST.s;
  if(s=='done')return ST.t<6&&['تو','باشه.'];
  return null}
 /* ---------- part two: Mehdi visits, the night, the knocking, the morning ---------- */
-const EP={arrive:'برو داخل، مهدی پشت سرت میاد',welcome:'…',snacks:'مهدی خوراکی‌ها رو میاره',pour:'به‌به، چه بساطی!',shut:'پرهام در رو می‌بنده',seats:'روی صندلی وسط بشین',tv2:'📺 اخبار',tvoff2:'…',bed:'پرهام تشک‌ها رو میاره',liedown:'روی تشک وسط دراز بکش',sleep:'💤',knock:'❗ صدای در زدن',locked:'دوباره بخوابین',sleep2:'💤',dawn:'☀️',morning:'صبح شد (ادامه‌اش به‌زودی)'};
+const EP={arrive:'برو داخل، مهدی پشت سرت میاد',welcome:'…',snacks:'مهدی خوراکی‌ها رو میاره',pour:'به‌به، چه بساطی!',shut:'پرهام در رو می‌بنده',seats:'روی صندلی وسط بشین',tv2:'📺 اخبار',tvoff2:'…',bed:'پرهام تشک‌ها رو میاره',liedown:'روی تشک وسط دراز بکش',sleep:'💤',knock:'❗ صدای در زدن',locked:'دوباره بخوابین',sleep2:'💤',dawn:'☀️',morning:'صبح شد',crave:'ببین مهدی چی می‌گه',promise:'…',errand:'🛒 با پیکان برو فروشگاه و لواشک بیار',sneak:'🤫 آروم برو و لواشک‌ها رو پیدا کن',escape:'🤫 آروم برو بیرون و سوار پیکان شو',return:'🏠 لواشک‌ها رو ببر خونه',give:'🍬 لواشک‌ها رو بده به مهدی',reward:'🤲 وسیله رو از مهدی بگیر',armed:'⚡ وسیلهٔ برقی داری؛ برو فروشگاه امتحانش کن'};
 const inEp=()=>ST.s in EP;
 const PA={x:38,z:-415},car={x:11,z:-420};
 const EX={door:-1.5,mats:0,pile:0,lock:0,sat:false,knocks:0};
@@ -1368,7 +1372,7 @@ const lying=()=>ST.s=='sleep'||ST.s=='sleep2'||(ST.s=='knock'&&ST.t<3)||ST.s=='d
 const night=()=>{if(['liedown','sleep','knock','locked','sleep2'].includes(ST.s))return 1;if(ST.s=='bed')return Math.min(1,ST.t/5);if(ST.s=='dawn')return ST.t<2.5?1:0;return 0};
 const tint=()=>{const n=night();return[1-.68*n,1-.66*n,1-.46*n]};
 const send=(o,...pts)=>{o.path=pts.map(p=>[...p])};
-function follow(o,dt,v=2.1){o.moving=false;let left=v*dt;while(left>0&&o.path&&o.path.length){const[tx,tz]=o.path[0],dx=tx-o.x,dz=tz-o.z,d=Math.hypot(dx,dz);if(d>.02){o.a=Math.atan2(-dx,dz);o.moving=true}if(d<=left){o.x=tx;o.z=tz;left-=d;o.path.shift()}else{o.x+=dx/d*left;o.z+=dz/d*left;left=0}}return!o.path||!o.path.length}
+function follow(o,dt,v=2.1){o.moving=false;if(zapped(o===MH?'مهدی':'پرهام'))return false;let left=v*dt;while(left>0&&o.path&&o.path.length){const[tx,tz]=o.path[0],dx=tx-o.x,dz=tz-o.z,d=Math.hypot(dx,dz);if(d>.02){o.a=Math.atan2(-dx,dz);o.moving=true}if(d<=left){o.x=tx;o.z=tz;left-=d;o.path.shift()}else{o.x+=dx/d*left;o.z+=dz/d*left;left=0}}return!o.path||!o.path.length}
 function thud(n){try{if(!ac)return;for(let k=0;k<n;k++){const t=ac.currentTime+k*.34,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(38,t+.2);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.32);
   const b=ac.createBuffer(1,ac.sampleRate*.12,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),h=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=900;h.gain.value=.8;s.connect(f);f.connect(h);h.connect(ac.destination);s.start(t)}}catch(e){}}
 const CHAIR={me:[31.5,-418.2],p:[33.7,-417.1],m:[29.3,-417.1]},BED={p:34.5,me:31.5,m:28.5},BEDZ=-422;
@@ -1401,13 +1405,16 @@ function epStory(dt){const s=ST.s,t=ST.t;
  else if(s=='locked'){if(t>7)goEp('sleep2')}
  else if(s=='sleep2'){if(t>6)goEp('dawn')}
  else if(s=='dawn'){if(t>2.5)goEp('morning')}
+ story3(dt);
  $('fade').style.opacity=(s=='sleep'||s=='sleep2')?Math.max(0,Math.min(.93,(t-2)/2)):s=='dawn'?Math.max(0,1-Math.abs(t-2.5)/2):s=='knock'?Math.max(0,.6-t):0;
  const shake=s=='knock'&&t<3.2&&(t%.34)<.09?7:0;cv.style.transform=shake?'translate('+shake*(Math.random()-.5)+'px,'+shake*(Math.random()-.5)+'px)':''}
 function epAction(){const s=ST.s;
+ const a3=action3();if(a3)return a3;
  if(s=='seats'&&PA.sit&&MH.sit&&hDist(31.5,-418.2)<3.4)return['🪑 بشین',()=>goEp('tv2')];
  if(s=='liedown'&&hDist(31.5,-421.5)<4.5)return['🛏 دراز بکش',()=>{Object.assign(WK,{x:BED.me,z:-422.9,a:Math.PI,pitch:.55});PA.lie=MH.lie=true;Object.assign(PA,{x:BED.p,z:BEDZ});Object.assign(MH,{x:BED.m,z:BEDZ});goEp('sleep')}];
  return null}
 function epLine(){const s=ST.s,t=ST.t,P_='پرهام',M_='مهدی';
+ const l3=line3();if(l3)return l3;
  if(s=='arrive')return[M_,'عجب خونهٔ باحالی دارین!'];
  if(s=='welcome')return t<3.8?[P_,'به‌به! آقا مهدی، خیلی خوش اومدی. بفرما تو، خونهٔ خودته.']:[M_,'دمت گرم! یه دقیقه وایسا، خوراکی‌ها تو ماشینه.'];
  if(s=='pour')return[M_,'بفرمایید! همه‌ش مهمون من.'];
@@ -1436,13 +1443,13 @@ function getEps(){if(eps)return eps;const mk=f=>{const m=new Mesh();m.paint=null
  return eps={door,lock,mat,blanket,pile,box}}
 /* one place that draws either man: standing, walking, sitting or lying */
 let sitP=null,sitM=null;
-function person(isM,o,a,head,x,z){const face=isM?mTex:faceTex,ready=isM?mReady:faceReady,m=isM?getMehdi():getNpc();
+function person(isM,o,a,head,x,z){const Z=zapped(isM?'مهدی':'پرهام');if(Z){const j=()=>(Math.random()-.5)*.14;x+=j();z+=j();a+=j();head+=j()*3;gl.uniform3f(HU.tint,...(Math.random()<.45?[2.2,2.4,3]:[1,1,1.3]))}const face=isM?mTex:faceTex,ready=isM?mReady:faceReady,m=isM?getMehdi():getNpc();
  let body=m.body,y=.34+(o.moving?Math.abs(Math.sin(performance.now()/1000*7))*.07:0),T0;
  if(o.sit){body=isM?(sitM||(sitM=buildNpc({hoodie:true,sit:true}).body)):(sitP||(sitP=buildNpc({sit:true}).body));y-=.3;y+=o.dy||0}
  if(o.lie){T0=mul(model(x,.62,z+1,0),new Float32Array([1,0,0,0, 0,0,-1,0, 0,1,0,0, 0,0,0,1]));head=0}else T0=model(x,y,z,a);
  const B=mul(T0,isM?scaleXYZ(.114,.101,.118):scaleM(.1)),H=isM?mul(mul(T0,scaleXYZ(.123,.111,.115)),model(0,17.55,.2,head)):mul(B,model(0,19.02+Math.sin(performance.now()/1000*1.8)*.03,.12,head));
  gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,face);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(HU.face,0);draw(body,B);
- if(isM)draw(m.hood,H);else{draw(m.ears,H);draw(m.tufts,H)}gl.uniform1f(HU.face,ready?1:0);draw(m.head,H);gl.uniform1f(HU.face,0)}
+ if(isM)draw(m.hood,H);else{draw(m.ears,H);draw(m.tufts,H)}gl.uniform1f(HU.face,ready?1:0);draw(m.head,H);gl.uniform1f(HU.face,0);if(Z){arcs(x,z);gl.uniform3fv(HU.tint,WK.place=='home'?tint():[1,1,1])}}
 /* everything in the house that belongs to part two */
 function drawEp(){const E=getEps(),s=ST.s;
  draw(E.door,model(24.2,0,-421.3,EX.door));if(EX.lock)draw(E.lock,model(24.45,1.95,-418.85,0));else if(PA.lock)draw(E.lock,model(PA.x-Math.sin(PA.a)*.55,1.6,PA.z+Math.cos(PA.a)*.55,PA.a));
@@ -1578,7 +1585,7 @@ const mTex=gl.createTexture();let mReady=false;
 const MH={x:29,z:-171.8,a:Math.PI,head:0,trail:[],moving:false};
 const resetMehdi=()=>Object.assign(MH,{x:29,z:-171.8,a:Math.PI,head:0,trail:[],moving:false,taken:0});
 /* after the deal he walks round the counter and then follows your footsteps */
-function mehdiStep(dt){const f=(ST.s=='deal'&&WK.place=='store')||(ST.s=='arrive'&&WK.place=='home');if(!f||mode!='foot'){if(!inEp())MH.moving=false;return}
+function mehdiStep(dt){if(zapped('مهدی')){MH.moving=false;return}const f=(ST.s=='deal'&&WK.place=='store')||(ST.s=='arrive'&&WK.place=='home');if(!f||mode!='foot'){if(!inEp())MH.moving=false;return}
  const last=MH.trail[MH.trail.length-1];if(!last||Math.hypot(WK.x-last[0],WK.z-last[1])>.7)MH.trail.push([WK.x,WK.z]);
  MH.moving=false;if(Math.hypot(WK.x-MH.x,WK.z-MH.z)<2.4)return;let go_=4.6*dt;
  while(go_>0&&MH.trail.length){const[tx,tz]=MH.trail[0],dx=tx-MH.x,dz=tz-MH.z,d=Math.hypot(dx,dz);if(d<=go_){MH.x=tx;MH.z=tz;go_-=d;MH.trail.shift()}else{MH.x+=dx/d*go_;MH.z+=dz/d*go_;go_=0}if(d>.01){MH.a=Math.atan2(-dx,dz);MH.moving=true}}}
@@ -1593,7 +1600,7 @@ function drawStore(VP,eye){
  if(ST.s=='chips'&&mode=='foot')draw(getBag(),heldM(.7)||mul(model(WK.x+Math.sin(WK.a)*1+Math.cos(WK.a)*.35,1.62+Math.sin(WK.bob)*.04+WK.pitch*.9,WK.z-Math.cos(WK.a)*1+Math.sin(WK.a)*.35,0),mul(model(0,0,0,-WK.a),scaleM(.7))));
  if(ST.s=='pay'||ST.s=='ask2'||ST.s=='deal'||ST.s=='ride')draw(getBag(),model(28.2,1.62,-173.7,0));
  if(shopping()){person(true,MH,MH.a,MH.head,MH.x,MH.z)}
- uM=null;gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,old);gl.activeTexture(gl.TEXTURE0);gl.useProgram(prog)}
+ uM=null;gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,old);gl.activeTexture(gl.TEXTURE0);drawStalk(VP,eye);gl.useProgram(prog)}
 
 /* ---------- high-poly trees, drawn near the camera over the cheap ones ---------- */
 let treeM=null;
@@ -1778,9 +1785,9 @@ function update(dt){
  if(eat>=0){devour(dt);return}
  if(!finished)time+=dt;
  if(goal&&!safe&&Math.abs(P.x-HOME.x)<24&&Math.abs(P.z-HOME.z)<26){safe=true;flash='رسیدی! هیولا دیگه نمیاد. ترمز کن و پیاده شو';flashT=3.5;if(growlGain)growlGain.gain.value=0}
- const gas=VRon?vr.gas:K.ArrowUp||K.KeyW||T.bg,brk=VRon?vr.brk:K.ArrowDown||K.KeyS||T.bb,
-  steer=VRon?vr.steer:((K.ArrowRight||K.KeyD||T.br)?1:0)-((K.ArrowLeft||K.KeyA||T.bl)?1:0),
-  nitro=(K.ShiftLeft||K.ShiftRight||T.bn||vr.nitro&&VRon)&&P.n>0.02&&P.v>3;
+ const gas=VRon?vr.gas:K.ArrowUp||K.KeyW||T.bg||PAD.gas,brk=VRon?vr.brk:K.ArrowDown||K.KeyS||T.bb||PAD.brk,
+  steer=VRon?vr.steer:Math.max(-1,Math.min(1,PAD.steer+((K.ArrowRight||K.KeyD||T.br)?1:0)-((K.ArrowLeft||K.KeyA||T.bl)?1:0))),
+  nitro=(K.ShiftLeft||K.ShiftRight||T.bn||PAD.nitro||vr.nitro&&VRon)&&P.n>0.02&&P.v>3;
  P.boost=nitro;P.n=Math.max(0,Math.min(1,P.n+(nitro?-.35:.07)*dt));
  const top=nitro?72:50;
  if(gas||nitro)P.v+=(nitro?34:19)*(1-Math.max(0,P.v)/(top+4))*dt;
@@ -1817,6 +1824,7 @@ function street(){const i=Math.round(P.x/S),j=Math.round(P.z/S),onX=Math.abs(P.x
  if(Math.hypot(P.x-AZ.x,P.z-AZ.z)<60)return'میدان آزادی';
  return onX?({'0':'خیابان ولیعصر','3':'خیابان شریعتی','-6':'اتوبان جناح'}[i]||'خیابان '+fa(i+9)):({'0':'خیابان انقلاب','-3':'خیابان مطهری','4':'خیابان شوش','-6':'بزرگراه همت'}[j]||'کوچه‌باغ '+fa(j+9))}
 function hud(){
+ stalkHUD();
  const door=$('door'),show=mode=='foot'?nearCar():canExit();door.style.display=show?'block':'none';door.textContent=mode=='foot'?'🚗 سوار شو':'🚶 پیاده شو';
  if(mode=='foot'){$('info').innerHTML='<div class="pill">'+(WK.place=='store'?'🛒 فروشگاه مهدی':'🏠 خانهٔ پرهام')+'</div><div class="pill" style="font-size:12px">'+GOAL[ST.s]+GOAL_()+'</div>';$('danger').style.opacity=0;$('mirror').style.display='none';mapDraw();return}
  const race=mode=='race'&&!finished;
@@ -1949,6 +1957,7 @@ function render(dt){
  if(!shot&&aimAt){const t=aimAt;gl.uniform1f(U.unlit,1);
   gl.enable(gl.BLEND);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);gl.blendColor(0,0,0,.38);gl.depthMask(false);draw(gate,model(t.x,0,t.z,0));gl.depthMask(true);gl.disable(gl.BLEND);
   draw(arrow,model(P.x+(XV?Math.sin(P.a)*11:0),XV?3.6:4,P.z-(XV?Math.cos(P.a)*11:0),Math.atan2(t.x-P.x,-(t.z-P.z))))}
+ drawBaton(VP,eye);if(!XV&&mode=='foot'&&ST.s=='armed')drawPunch(VP,eye);gl.useProgram(prog);
  mirrorOn=!XV&&mode!='menu'&&mode!='foot'&&eat<0&&!safe;
  if(XV)vrExtras(XV.VPr,VP,eye);
  if(mirrorOn)mirror();
@@ -1994,7 +2003,7 @@ blackP.g.fillStyle='#000';blackP.g.fillRect(0,0,4,4);
 function drawPanel(VPr,p,alpha=1){if(!p.tex)upload(p);drawT(mul(VPr,p.M),quad1,p.tex,0,[0,0,1,1],alpha)}
 
 function menuPanel(){const res=$('result').textContent,key=res+myCol+vr.note;if(menuP.key===key)return;menuP.key=key;const g=menuP.g;textInit(g);g.clearRect(0,0,768,620);roundBox(g,0,0,768,620,'rgba(12,10,30,.92)');
- g.fillStyle='#ffc928';g.font='900 62px Vazirmatn,Tahoma';g.fillText('پیکان‌تاز تهران',384,62);
+ g.fillStyle='#ffc928';g.font='900 62px Vazirmatn,Tahoma';g.fillText('پیمان ایرونی',384,62);
  g.fillStyle='#fff';g.font='500 27px Vazirmatn,Tahoma';wrap(g,res,384,130,700,38,3);
  menuP.buttons=[];const btn=(y,label,col,fn)=>{roundBox(g,110,y,548,74,col);g.fillStyle='#fff';g.font='700 34px Vazirmatn,Tahoma';g.fillText(label,384,y+38);menuP.buttons.push({x0:110,y0:y,x1:658,y1:y+74,fn})};
  btn(232,'🏁 مسابقه (B)','#c62828',()=>start('race'));btn(320,'🚗 گشت‌وگذار و داستان (A)','#1557c0',()=>start('free'));
@@ -2004,6 +2013,7 @@ function menuPanel(){const res=$('result').textContent,key=res+myCol+vr.note;if(
 function hudState(){const s={top:'',mid:'',say:$('say').style.display!='none'?$('say').textContent:'',msg:$('msg').textContent};
  if(mode=='foot'){s.top=(WK.place=='store'?'🛒 فروشگاه مهدی':'🏠 خانهٔ پرهام');s.mid=GOAL[ST.s]+GOAL_()}
  else{const D=DEST(),parts=[];if(D)parts.push((D==STORE?'🛒 ':'🏠 ')+fa(Math.hypot(P.x-D.x,P.z-D.z))+' متر');if(mode=='race'&&!finished)parts.push('ایستگاه '+fa(cp)+'/'+fa(ROUTE.length)+' · ⏱ '+fmt(time));if(!safe&&eat<0)parts.push('👾 '+fa(Math.max(0,gap()-CATCH))+' متر');s.top=parts.join('   ');s.mid=safe&&canExit()?'برای پیاده شدن A را بزن':street()}
+ if(stalking()){const k=Math.round(STK.noise*8);s.top=(STK.s=='chase'?'❗ دنبالته':STK.s=='stun'?'⚡ برق‌گرفته '+fa(Math.max(1,Math.ceil(6-STK.t))):'🔊 '+'▮'.repeat(k)+'▯'.repeat(8-k))+(ST.s=='armed'?'   '+(STK.cd>0?'⚡ شارژ '+fa(Math.ceil(STK.cd)):'⚡ آماده'):'')}
  if(vr.noteT>0)s.msg=vr.note;return s}
 function hudPanel(){const s=hudState(),key=JSON.stringify(s);if(hudP.key===key)return;hudP.key=key;const g=hudP.g;textInit(g);g.clearRect(0,0,640,300);
  roundBox(g,0,0,640,s.say?300:120,'rgba(0,0,0,.6)');g.fillStyle='#ffc928';g.font='900 32px Vazirmatn,Tahoma';g.fillText(s.top,320,32);g.fillStyle='#fff';g.font='500 27px Vazirmatn,Tahoma';wrap(g,s.msg||s.mid,320,84,610,30,1);
@@ -2069,17 +2079,68 @@ function drawCockpit(VP){const M=model(P.x,0,P.z,P.a),c=COCKC[myCol]||(COCKC[myC
  drawT(mul(VP,chain(M,trans(-.48,1.4,-.785),rotX(-.18),scaleXYZ(.42,.21,1))),quad1,dashP.tex,0);gl.useProgram(prog)}
 
 /* ---- hands ---- */
-let handM=null,dotM=null,palmM=null;
-function handMeshes(){if(handM)return;const skin=0xc99478,glove=0x2a2f3a,cuff=0x29b6f6;
- handM=[-1,1].map(s=>{const m=new Fast(1);m.blob(0,0,.02,.042,.022,.05,skin,.5,20,12);
-  for(let f=0;f<4;f++){const x=(f-1.5)*.021;bar(m,[x,0,-.02],[x,-.012,-.062],.0105,skin);bar(m,[x,-.012,-.062],[x,-.035,-.078],.0095,skin);m.blob(x,-.035,-.078,.0098,.0098,.0098,skin,1,8,6)}
-  bar(m,[-s*.035,-.005,.03],[-s*.06,-.022,-.022],.012,skin);m.blob(-s*.06,-.022,-.022,.012,.012,.012,skin,1,8,6);
-  bar(m,[0,0,.06],[0,-.01,.11],.034,glove);bar(m,[0,-.01,.108],[0,-.013,.125],.037,cuff);return m.build()});
- const d=new Fast(1);d.blob(0,0,0,1,1,1,skin,1,8,6);dotM=d.build()}
-function drawHands(){handMeshes();gl.useProgram(prog);gl.depthRange(0,.9);gl.uniform1f(U.kind,0);gl.uniform1f(U.unlit,0);gl.uniform1f(U.fn,260);gl.uniform1f(U.ff,800);
- for(const h of vr.hands){if(h.joints){for(const[p,r]of h.joints)for(const q of dotM)draw(q,chain(vr.rig,trans(...p),scaleM(r*1.15)))}
-  else for(const q of handM[h.s<0?0:1])draw(q,mul(vr.rig,h.M))}}
-
+let dotM=null;
+function handMeshes(){if(dotM)return;const d=new Fast(1);d.blob(0,0,0,1,1,1,0xffe9d8,1,8,6);dotM=d.build()}
+/* ---- hands: smooth skin rebuilt every frame from the finger joints (metres, headset space) ---- */
+const V3={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
+ dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+ norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},mix:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+/* Where the joints are when you hold a controller. Grip space: the handle runs along z with the thumb at -z,
+   the back of the hand is +x on the right and -x on the left, the knuckles face -y and the wrist is toward +y. */
+function gripSkeleton(s,index,rest,thumb){const W=[s*.022,.066,.012],fingers=[],Z=[-.031,-.0095,.0125,.0335],LEN=[[.043,.027,.022],[.047,.030,.023],[.044,.029,.023],[.035,.023,.021]],R=[.0112,.0114,.0108,.0096];
+ for(let f=0;f<4;f++){const c=f==0?index:rest,K=[s*.027,-.018+[0,-.004,-.001,.006][f],Z[f]],pts=[V3.mix(W,K,.22),K],th=[c*.96,c*2.44,c*3.4];let p=K;
+  for(let i=0;i<3;i++){p=[p[0]-s*Math.sin(th[i])*LEN[f][i],p[1]-Math.cos(th[i])*LEN[f][i],p[2]];pts.push(p)}
+  fingers.push({pts,r:[R[f]*1.45,R[f]*1.18,R[f],R[f]*.9,R[f]*.78],back:[s*Math.cos(th[2]),-Math.sin(th[2]),0]})}
+ const lift=(a,b)=>V3.mix(a,b,thumb),T=[[s*.014,.05,-.018],lift([s*.010,.032,-.05],[s*.006,.026,-.043]),lift([s*.004,.004,-.066],[s*-.012,.002,-.048]),lift([s*-.002,-.022,-.068],[s*-.026,-.012,-.037]),lift([s*-.006,-.042,-.066],[s*-.033,-.024,-.024])];
+ fingers.push({pts:T,r:[.019,.0165,.0132,.0118,.0098],back:V3.norm([s*.5,-.1,-1]),thumb:true});
+ return{W,fingers,arm:V3.norm([s*.12,.6,.8]),back:[s,0,0]}}
+/* the same skeleton from real hand tracking */
+function trackedSkeleton(s,J){const P=n=>J[n]&&J[n][0],W=P('wrist');if(!W)return null;const fingers=[];
+ const fwd=V3.sub(P('middle-finger-phalanx-proximal')||W,W),across=V3.sub(P('index-finger-phalanx-proximal')||W,P('pinky-finger-phalanx-proximal')||W),back=V3.norm(V3.mul(V3.cross(across,fwd),s>0?-1:1));
+ for(const f of['index','middle','ring','pinky','thumb']){const names=f=='thumb'?['thumb-metacarpal','thumb-phalanx-proximal','thumb-phalanx-distal','thumb-tip']:['metacarpal','phalanx-proximal','phalanx-intermediate','phalanx-distal','tip'].map(n=>f+'-finger-'+n);
+  if(names.some(n=>!J[n]))return null;const pts=names.map(P),r=names.map((n,i)=>Math.max(.0075,Math.min(.02,J[n][1]||.01))*(i==names.length-1?1.02:1.08));
+  if(f=='thumb'){pts.unshift(V3.mix(W,pts[0],.4));r.unshift(.019)}else r[0]*=1.35;
+  fingers.push({pts,r,back:f=='thumb'?V3.norm(V3.add(back,V3.norm(across))):back,thumb:f=='thumb'})}
+ return{W,fingers,arm:V3.norm(V3.mul(fwd,-1)),back}}
+const HAND_MAX=60000,handBuf={};
+function buildHand(side,K){const H=handBuf[side]||(handBuf[side]={a:new Float32Array(HAND_MAX*9),b:gl.createBuffer(),n:0});let n=0;const a=H.a;
+ const v=(p,no,c)=>{if(n>=HAND_MAX)return;const i=n++*9;a[i]=p[0];a[i+1]=p[1];a[i+2]=p[2];a[i+3]=no[0];a[i+4]=no[1];a[i+5]=no[2];a[i+6]=c[0];a[i+7]=c[1];a[i+8]=c[2]};
+ const sheet=rows=>{for(let j=0;j<rows.length-1;j++){const A=rows[j],B=rows[j+1],m=A.length;for(let i=0;i<m;i++){const k=(i+1)%m;for(const q of[A[i],A[k],B[k],A[i],B[k],B[i]])v(q[0],q[1],q[2])}}};
+ const SKIN=[.80,.585,.475],PINK=[.82,.50,.43],CREASE=[.66,.45,.37],PALM=[.85,.63,.52],NAIL=[.90,.66,.64],SLEEVE=[.13,.15,.2],BAND=[.13,.62,.86],N=24;
+ /* a round, softly tapering tube through a list of joints, closed with domes */
+ const tube=(pts,rad,col,sides=N,sub=7,bulge=.09)=>{const L=pts.length-1,path=[];
+  const cr=(p0,p1,p2,p3,t)=>p1.map((x,i)=>.5*(2*x+(p2[i]-p0[i])*t+(2*p0[i]-5*x+4*p2[i]-p3[i])*t*t+(3*x-p0[i]-3*p2[i]+p3[i])*t*t*t));
+  for(let k=0;k<L;k++)for(let i=0;i<(k==L-1?sub+1:sub);i++){const u=i/sub;path.push({p:cr(pts[Math.max(0,k-1)],pts[k],pts[k+1],pts[Math.min(L,k+2)],u),r:(rad[k]+(rad[k+1]-rad[k])*u)*(1+bulge*Math.pow(Math.cos(Math.PI*u),8)*(k+u>.5&&k+u<L-.3?1:0)),k,u})}
+  let X=null;const rows=[],frames=path.map((q,i)=>{const t=V3.norm(V3.sub(path[Math.min(path.length-1,i+1)].p,path[Math.max(0,i-1)].p));
+   if(!X)X=V3.norm(V3.cross(t,Math.abs(t[1])<.9?[0,1,0]:[1,0,0]));X=V3.norm(V3.sub(X,V3.mul(t,V3.dot(X,t))));return{t,x:X,y:V3.cross(t,X)}});
+  const ring=(c,r,f,c2,tilt,lift)=>{const row=[];for(let i=0;i<sides;i++){const an=i/sides*TAU,d=V3.add(V3.mul(f.x,Math.cos(an)),V3.mul(f.y,Math.sin(an)));
+    row.push([V3.add(V3.add(c,V3.mul(d,r*Math.cos(lift))),V3.mul(f.t,r*Math.sin(lift)*tilt)),V3.norm(V3.add(V3.mul(d,Math.cos(lift)),V3.mul(f.t,Math.sin(lift)*tilt))),c2])}rows.push(row)};
+  for(let j=4;j>0;j--)ring(path[0].p,path[0].r,frames[0],col(0,0),-1,j/4*1.57);
+  path.forEach((q,i)=>ring(q.p,q.r,frames[i],col(q.k,q.u),1,0));
+  const e=path.length-1;for(let j=1;j<=6;j++)ring(path[e].p,path[e].r,frames[e],col(L-1,1),1,j/6*1.57);sheet(rows)};
+ const ball=(c,ex,ey,ez,col,nu=16,nv=10)=>{const rows=[];for(let j=0;j<=nv;j++){const b=(j/nv-.5)*Math.PI,row=[];for(let i=0;i<nu;i++){const an=i/nu*TAU,x=Math.cos(b)*Math.cos(an),y=Math.sin(b),z=Math.cos(b)*Math.sin(an),
+    p=c.map((q,k)=>q+ex[k]*x+ey[k]*y+ez[k]*z),no=V3.norm(c.map((q,k)=>ex[k]*x/V3.dot(ex,ex)+ey[k]*y/V3.dot(ey,ey)+ez[k]*z/V3.dot(ez,ez)));row.push([p,no,col])}rows.push(row)}sheet(rows)};
+ for(const f of K.fingers){const L=f.pts.length-1;
+  tube(f.pts,f.r,(k,u)=>{const near=Math.abs(u-Math.round(u))<.08&&k+u>1.5&&k+u<L-.5;return near?CREASE:k>=L-1&&u>.4?PINK:SKIN});
+  const tip=f.pts[L],prev=f.pts[L-1],t=V3.norm(V3.sub(tip,prev)),d=V3.norm(V3.sub(f.back,V3.mul(t,V3.dot(f.back,t)))),side=V3.cross(t,d),r=f.r[L],len=Math.hypot(...V3.sub(tip,prev));
+  ball(V3.add(V3.mix(prev,tip,.66),V3.mul(d,r*.78)),V3.mul(side,r*.72),V3.mul(d,r*.3),V3.mul(t,Math.min(len*.4,r*1.15)),NAIL)}
+ /* palm: rounded slices from the wrist out to the knuckles */
+ const K1=K.fingers.slice(0,4).map(f=>f.pts[1]),mid=V3.mix(K1[1],K1[2],.5),along=V3.sub(mid,K.W),across=V3.norm(V3.sub(K1[0],K1[3])),up=V3.norm(V3.cross(across,along)),sign=V3.dot(up,K.back)<0?-1:1,back=V3.mul(up,sign),wide=Math.hypot(...V3.sub(K1[0],K1[3]))/2+.010,rows=[];
+ for(let j=0;j<=16;j++){const u=j/16,c=V3.mix(K.W,mid,u*.98),w=(.027+(wide-.027)*Math.pow(u,.7))*(u>.93?1-(u-.93)*3:1),h=(.0185-.0065*u)*(u>.93?1-(u-.93)*5:1),row=[];
+  for(let i=0;i<32;i++){const an=i/32*TAU,cx=Math.cos(an),cy=Math.sin(an),sx=Math.sign(cx)*Math.pow(Math.abs(cx),.75),sy=Math.sign(cy)*Math.pow(Math.abs(cy),.85),
+    knob=cy>0&&u>.82?.0028*Math.max(0,Math.cos(sx*9.4))*Math.min(1,(u-.82)*9):0,
+    p=V3.add(c,V3.add(V3.mul(across,sx*w),V3.mul(back,sy*h+knob))),no=V3.norm(V3.add(V3.mul(across,cx/w),V3.mul(back,cy/h)));row.push([p,no,cy<-.2?PALM:SKIN])}rows.push(row)}
+ sheet(rows);
+ ball(K.W,V3.mul(across,.029),V3.mul(back,.020),V3.mul(V3.norm(along),.026),SKIN,28,16);
+ /* wrist, sleeve and a blue cuff */
+ const at=d=>V3.add(K.W,V3.mul(K.arm,d));
+ tube([K.W,at(.035),at(.065)],[.026,.027,.029],()=>SKIN,28,6,0);
+ tube([at(.062),at(.10),at(.145)],[.031,.033,.035],()=>SLEEVE,28,6,0);
+ tube([at(.058),at(.068),at(.078)],[.0325,.0332,.0336],()=>BAND,28,4,0);
+ H.n=n;gl.bindBuffer(gl.ARRAY_BUFFER,H.b);gl.bufferData(gl.ARRAY_BUFFER,a.subarray(0,n*9),gl.DYNAMIC_DRAW);return H}
+function shapeHands(){for(const h of vr.hands)if(h.skel)h.mesh=buildHand(h.s,h.skel)}
+function drawHands(){if(!vr.head)return;gl.depthRange(0,.9);const e=XV?XV.eye:tp(vr.rig,vr.head.p),old=useHouseProg(XV.VP,e,[e[0]+1,e[1]+2.5,e[2]+1],mTex);
+ for(const h of vr.hands)if(h.mesh&&h.skel)draw(h.mesh,vr.rig);endHouseProg(old)}
 /* ---- people you can punch (made-up characters) and people you greet ---- */
 const PUNCH=[[19,-423.5,-1.5,0x2e7d4f],[15.5,-416.6,-2,0xc62828],[19,-406,3.1,0xffc928],[20,-186.5,-1.6,0x7b1fa2],[20,-173,-1.6,0x00838f],[44,-180,-1.6,0xef6c00]]
  .map(([x,z,a,shirt])=>({x,z,a,hx:x,hz:z,ha:a,shirt,y:0,vx:0,vy:0,vz:0,tilt:0,spin:0,s:'stand',t:0}));
@@ -2091,6 +2152,7 @@ function npcStep(dt){for(const n of PUNCH){n.t+=dt;
  else if(n.s=='fly'){n.vy-=13*dt;n.x+=n.vx*dt;n.z+=n.vz*dt;n.y+=n.vy*dt;n.tilt=Math.max(-1.5708,n.tilt-n.spin*dt*.4);
   for(const b of[...wallBoxes,...storeWalls,...yardStuff]){if(n.x>b[0]-.3&&n.x<b[1]+.3&&n.z>b[2]-.3&&n.z<b[3]+.3){n.x-=n.vx*dt;n.z-=n.vz*dt;n.vx*=-.35;n.vz*=-.35;break}}
   if(n.y<=0&&n.vy<0){n.y=0;n.s='down';n.t=0;n.tilt=-1.5708}}
+ else if(n.s=='zap'){if(n.t>6){n.s='back';n.t=0}}
  else if(n.s=='down'&&n.t>2.5){n.s='up';n.t=0}
  else if(n.s=='up'){n.tilt=-1.5708*Math.max(0,1-n.t/.7);if(n.t>.7){n.s='back';n.tilt=0}}
  else if(n.s=='back'){const dx=n.hx-n.x,dz=n.hz-n.z,d=Math.hypot(dx,dz),k=Math.min(d,2.6*dt);if(d<.05){n.x=n.hx;n.z=n.hz;n.a=n.ha;n.s='stand'}else{n.x+=dx/d*k;n.z+=dz/d*k;n.a=Math.atan2(-dx,dz)}}}}
@@ -2098,9 +2160,21 @@ function useHouseProg(VP,eye,lp,tex){gl.useProgram(hprog);gl.uniformMatrix4fv(HU
  gl.activeTexture(gl.TEXTURE7);const old=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.bindTexture(gl.TEXTURE_2D,tex);gl.activeTexture(gl.TEXTURE0);uM=HU.M;gl.uniform1f(HU.face,0);return old}
 function endHouseProg(old){uM=null;gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,old);gl.activeTexture(gl.TEXTURE0);gl.useProgram(prog)}
 function drawPunch(VP,eye){const t=performance.now()/1000;gl.depthRange(0,.9);
- for(const n of PUNCH){if(Math.hypot(n.x-eye[0],n.z-eye[2])>45)continue;const m=npcShape(n.shirt),old=useHouseProg(VP,eye,[n.x+3,6,n.z+3],faceTex);
-  const bob=n.s=='back'?Math.abs(Math.sin(t*8))*.08:0,B=chain(model(n.x,.3+n.y+bob+Math.abs(Math.sin(n.tilt))*.3,n.z,n.a,n.tilt),scaleM(.1)),H=mul(B,model(0,19.02,.12,0));
-  draw(m.body,B);draw(m.ears,H);draw(m.head,H);draw(m.features,H);draw(m.mouth,mul(H,mul(model(0,-.84,.875,0),scaleXYZ(1,n.s=='stand'?.3:1.8,1))));endHouseProg(old)}}
+ for(const n of PUNCH){if(n.x>24&&n.z<-150&&STALKS.includes(ST.s))continue;if(Math.hypot(n.x-eye[0],n.z-eye[2])>45)continue;const m=npcShape(n.shirt),old=useHouseProg(VP,eye,[n.x+3,6,n.z+3],faceTex);
+  const z=n.s=='zap',jit=()=>z?(Math.random()-.5)*.16:0;if(z)gl.uniform3f(HU.tint,...(Math.random()<.45?[2.2,2.4,3]:[1,1,1.3]));
+  const bob=n.s=='back'?Math.abs(Math.sin(t*8))*.08:0,B=chain(model(n.x+jit(),.3+n.y+bob+Math.abs(Math.sin(n.tilt))*.3,n.z+jit(),n.a+jit(),n.tilt),scaleM(.1)),H=mul(B,model(jit()*4,19.02,.12,jit()*2));
+  draw(m.body,B);draw(m.ears,H);draw(m.head,H);draw(m.features,H);draw(m.mouth,mul(H,mul(model(0,-.84,.875,0),scaleXYZ(1,n.s=='stand'?.3:1.8,1))));
+  if(z){gl.uniform3f(HU.tint,2,2.6,3.4);handMeshes();for(let k=0;k<7;k++){let p=[n.x+(Math.random()-.5)*1.1,.8+Math.random()*2,n.z+(Math.random()-.5)*1.1];for(let i=0;i<4;i++){const q=p.map(v=>v+(Math.random()-.5)*.35);for(let j=0;j<4;j++)for(const g of dotM)draw(g,chain(trans(...p.map((v,m)=>v+(q[m]-v)*j/4)),scaleM(.022)));p=q}}}
+  gl.uniform3f(HU.tint,1,1,1);endHouseProg(old)}}
+/* cartoon zap for the two friends (the player says they are himself and his dad): shake, sparks, fine again */
+const ZF={'پرهام':0,'مهدی':0};
+const zapped=n=>mode=='foot'&&ZF[n]>0;
+function zapFriend(n){if(STK.cd>0||ZF[n]>0)return false;STK.cd=13;ZF[n]=6;zapSound();if(VRon)note('⚡ '+n+' برقش گرفت!',2);else{$('msg').textContent='⚡ '+n+' برقش گرفت!';flashT=2}return true}
+function zfStep(dt){for(const n in ZF)if(ZF[n]>0){ZF[n]-=dt;if(ZF[n]<=0){ZF[n]=0;const m='😅 '+n+': آخیش! خوب شدم. دیگه نزنی‌ها!';if(VRon)note(m,3);else{$('msg').textContent=m;flashT=3}}}}
+function arcs(x,z){handMeshes();gl.uniform3f(HU.tint,2,2.6,3.4);for(let k=0;k<7;k++){let p=[x+(Math.random()-.5)*1.1,.8+Math.random()*1.9,z+(Math.random()-.5)*1.1];for(let i=0;i<4;i++){const q=p.map(v=>v+(Math.random()-.5)*.35);for(let j=0;j<4;j++)for(const g of dotM)draw(g,chain(trans(...p.map((v,m)=>v+(q[m]-v)*j/4)),scaleM(.022)));p=q}}}
+/* the baton on a made-up person */
+const zappable=()=>PUNCH.filter(n=>(n.s=='stand'||n.s=='back')&&!(n.x>24&&n.z<-150&&STALKS.includes(ST.s)));
+function zapNpc(n){if(STK.cd>0)return false;STK.cd=13;n.s='zap';n.t=0;zapSound();if(VRon)note('⚡ برق گرفتش!',2);else{$('msg').textContent='⚡ برق گرفتش!';flashT=2}return true}
 /* Mehdi beside you while he rides along */
 function drawPassenger(VP,eye){if(ST.s!='ride'||mode=='foot'||mode=='menu'||eat>=0)return;const w=tp(model(P.x,0,P.z,P.a),[.48,0,.42]),old=useHouseProg(VP,eye,[w[0],4,w[2]],mTex);
  person(true,{sit:true,dy:-.16},P.a+Math.PI,0,w[0],w[2]);endHouseProg(old)}
@@ -2110,7 +2184,7 @@ function friends(){const l=[];if(mode!='foot')return l;
  else{const ep=inEp();if(!(ep&&PA.lie))l.push(['پرهام',NP.x,NP.z,ep&&PA.sit]);if(ep&&!MH.lie)l.push(['مهدی',MH.x,MH.z,MH.sit])}return l}
 /* hands against people: fast swings knock over the made-up ones; friends answer with a high five or a handshake */
 function touchPeople(){for(const h of vr.hands){const p=h.tip,id=h.s;
-  for(const n of PUNCH)if(n.s=='stand'||n.s=='back'){if(Math.hypot(p[0]-n.x,p[2]-n.z)<.6&&p[1]>.5&&p[1]<2.85&&h.speed>1.25){hitNpc(n,h.vel,h.speed);buzz(h,1,120)}}
+  for(const n of PUNCH)if((n.s=='stand'||n.s=='back')&&!(n.x>24&&STALKS.includes(ST.s))&&!(BAT.s=='held'&&BAT.hand==h.s)){if(Math.hypot(p[0]-n.x,p[2]-n.z)<.6&&p[1]>.5&&p[1]<2.85&&h.speed>1.25){hitNpc(n,h.vel,h.speed);buzz(h,1,120)}}
   let touching=null;for(const[name,x,z,sit]of friends())if(Math.hypot(p[0]-x,p[2]-z)<.75&&p[1]>.6&&p[1]<(sit?2.5:2.9))touching=name;
   if(touching&&vr.touching[id]!=touching){note(h.speed>.9?'✋ '+touching+': بزن قدش!':'🤝 '+touching+': قربونت داداش!',2.2);buzz(h,.5,60);sfx('gulp')}vr.touching[id]=touching}}
 function buzz(h,v,ms){try{h.src.gamepad?.hapticActuators?.[0]?.pulse(v,ms)}catch(e){}}
@@ -2120,13 +2194,16 @@ const JOINTS=['wrist','thumb-metacarpal','thumb-phalanx-proximal','thumb-phalanx
 function readHands(frame,dt){const out=[];for(const src of XRS.inputSources){const s=src.handedness=='left'?-1:1,h={src,s,pinch:false,fist:false,trig:0,grip:0,btn:[],ax:[0,0],joints:null};
   if(src.hand&&frame.getJointPose){const J={};for(const n of JOINTS){const j=src.hand.get(n),q=j&&frame.getJointPose(j,xrRef);if(q)J[n]=[[q.transform.position.x,q.transform.position.y,q.transform.position.z],q.radius||.009]}
    const tip=J['index-finger-tip'],th=J['thumb-tip'],w=J.wrist;if(!tip||!th||!w)continue;const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-   h.joints=Object.values(J);h.local=tip[0];h.palm=(J['middle-finger-phalanx-proximal']||w)[0];h.pinch=d(tip[0],th[0])<.025;h.fist=!!J['middle-finger-tip']&&d(J['middle-finger-tip'][0],w[0])<.09;h.trig=h.pinch?1:0;h.grip=h.fist?1:0}
-  else{const g=src.gripSpace&&frame.getPose(src.gripSpace,xrRef);if(!g)continue;h.M=g.transform.matrix;h.palm=tp(h.M,[0,0,0]);h.local=tp(h.M,[0,-.02,-.08]);
-   const gp=src.gamepad;if(gp){h.btn=gp.buttons.map(b=>b.pressed?1:0);h.trig=gp.buttons[0]?.value||0;h.grip=gp.buttons[1]?.value||0;h.ax=gp.axes.length>3?[gp.axes[2],gp.axes[3]]:[gp.axes[0]||0,gp.axes[1]||0]}}
+   h.joints=Object.values(J);h.skel=trackedSkeleton(s,J);h.local=tip[0];h.palm=(J['middle-finger-phalanx-proximal']||w)[0];h.pinch=d(tip[0],th[0])<.025;h.fist=!!J['middle-finger-tip']&&d(J['middle-finger-tip'][0],w[0])<.09;h.trig=h.pinch?1:0;h.grip=h.fist?1:0}
+  else{const g=src.gripSpace&&frame.getPose(src.gripSpace,xrRef);if(!g)continue;h.M=g.transform.matrix;h.palm=tp(h.M,[0,0,0]);
+   const gp=src.gamepad;if(gp){h.btn=gp.buttons.map(b=>b.pressed?1:0);h.trig=gp.buttons[0]?.value||0;h.grip=gp.buttons[1]?.value||0;h.ax=gp.axes.length>3?[gp.axes[2],gp.axes[3]]:[gp.axes[0]||0,gp.axes[1]||0]}
+   const hold=BAT.s=='held'&&BAT.hand==s&&mode=='foot',was=vr.curl[s]||(vr.curl[s]=[.25,.3,0]),ease=(i,w)=>was[i]+=(w-was[i])*Math.min(1,dt*18);
+   const sk=gripSkeleton(s,ease(0,hold?1:.16+.84*h.trig),ease(1,hold?1:.28+.72*h.grip),ease(2,hold||h.btn[3]||h.btn[4]||h.btn[5]||h.grip>.5?1:0)),X=p=>tp(h.M,p),D=p=>V3.sub(X(p),h.palm);
+   h.skel={W:X(sk.W),arm:D(sk.arm),back:D(sk.back),fingers:sk.fingers.map(f=>({...f,pts:f.pts.map(X),back:D(f.back)}))};h.local=h.skel.fingers[0].pts[4]}
   const r=src.targetRaySpace&&frame.getPose(src.targetRaySpace,xrRef);if(r){const m=r.transform.matrix;h.ray={o:[m[12],m[13],m[14]],d:[-m[8],-m[9],-m[10]]}}
   const prev=vr.prev[s]||{local:h.local,btn:[],trig:0};h.vl=h.local.map((v,i)=>(v-prev.local[i])/Math.max(dt,.008));h.speed=Math.hypot(...h.vl);h.pressed=i=>h.btn[i]&&!prev.btn[i];h.click=h.trig>.6&&prev.trig<=.6;
   out.push(h)}
- vr.prev={};for(const h of out)vr.prev[h.s]={local:h.local,btn:h.btn,trig:h.trig};vr.hands=out}
+ vr.prev={};vr.hands=out;shapeHands();for(const h of out)vr.prev[h.s]={local:h.local,btn:h.btn,trig:h.trig};vr.hands=out}
 function rayPanel(ray,p){const M=p.M,c=[M[12],M[13],M[14]],ax=[M[0],M[1],M[2]],ay=[M[4],M[5],M[6]],n=[M[8],M[9],M[10]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
   den=dot(ray.d,n);if(Math.abs(den)<1e-6)return null;const t=dot([c[0]-ray.o[0],c[1]-ray.o[1],c[2]-ray.o[2]],n)/den;if(t<0)return null;
  const q=ray.o.map((v,i)=>v+ray.d[i]*t-c[i]),u=dot(q,ax)/dot(ax,ax)+.5,v=.5-dot(q,ay)/dot(ay,ay);return u>=0&&u<=1&&v>=0&&v<=1?[u*p.c.width,v*p.c.height]:null}
@@ -2220,7 +2297,7 @@ function vrFrame(t,frame){if(!XRS)return;XRS.requestAnimationFrame(vrFrame);
  for(const h of vr.hands){h.tip=tp(vr.rig,h.local);const v=h.vl,m=vr.rig;h.vel=[(m[0]*v[0]+m[4]*v[1]+m[8]*v[2])/SC,v[1],(m[2]*v[0]+m[6]*v[1]+m[10]*v[2])/SC]}
  vrControls(dt,head);if(!XRS)return;
  if(vr.turnedNow){vr.turnedNow=false;vr.rig=vrRig(head)}
- update(dt);npcStep(dt);
+ update(dt);npcStep(dt);batonStep(dt);
  /* the game may have moved or turned us (getting out, sitting down, waking up) */
  vrPlaceAfter(head);vr.rig=vrRig(head);
  if(mode!='menu'&&eat<0){for(const h of vr.hands)h.tip=tp(vr.rig,h.local);touchPeople()}
@@ -2245,12 +2322,189 @@ async function enterVR(){if(XRS)return;if(!navigator.xr){vrSay(VR_NO);return}
  let s;try{audio();ac&&ac.resume&&ac.resume();s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']})}catch(e){vrSay(VR_NO);return}
  try{await gl.makeXRCompatible?.();xrLayer=new XRWebGLLayer(s,gl,{framebufferScaleFactor:.85});s.updateRenderState({baseLayer:xrLayer,depthNear:.05,depthFar:4500});
   xrFloor=0;try{xrRef=await s.requestReferenceSpace('local-floor')}catch(e){xrRef=await s.requestReferenceSpace('local');xrFloor=1.6}}catch(e){s.end();vrSay(VR_NO);return}
- XRS=s;VRon=true;vrSaved=quality;quality=5;setDetail(.6);Object.assign(vr,{h0:null,recal:true,mode:null,myA:null,prev:{},grab:{},wheelAng:0});menuP.key=hudP.key=btnP.key=null;for(const k in K)K[k]=0;for(const k in T)T[k]=0;
+ XRS=s;VRon=true;vrSaved=quality;quality=5;setDetail(.6);Object.assign(vr,{curl:{},h0:null,recal:true,mode:null,myA:null,prev:{},grab:{},wheelAng:0});menuP.key=hudP.key=btnP.key=null;for(const k in K)K[k]=0;for(const k in T)T[k]=0;
  s.addEventListener('end',()=>{XRS=null;VRon=false;XV=null;quality=vrSaved;setDetail((navigator.deviceMemory||8)<=4?1:1.45);vr.hands=[];gl.bindFramebuffer(gl.FRAMEBUFFER,null);last=performance.now()});
  s.requestAnimationFrame(vrFrame)}
 $('vrbtn').onclick=$('vrbtn2').onclick=enterVR;
 for(const id of['race','free'])$(id).addEventListener('click',()=>$('vrmsg').style.display='none');
 navigator.xr?.isSessionSupported?.('immersive-vr').then(ok=>{if(ok)$('vrbtn2').style.display='block'}).catch(()=>{});
+
+/* ================= part three: the lavashak errand, the blue beast, the shock baton ================= */
+const STALKS=['sneak','escape','return','armed'];
+const stalking=()=>mode=='foot'&&WK.place=='store'&&STALKS.includes(ST.s);
+const LAV={x:48,z:-193.2};
+const STK={x:44,z:-180,a:0,s:'eat',t:0,noise:0,cd:0,on:false,last:null,path:[],think:0,quiet:true,walk:0};
+const BAT={s:'none',hand:0,p:[0,0,0],yaw:0,t:0,vy:0};
+/* snacks on the floor: everywhere except a careful way round to the lavashak */
+const SNACKS=(()=>{const route=[[24,-180],[30,-180],[31.6,-185],[31.8,-192.3],[48,-192.6]],seg=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dz*t)};
+ const out=[];for(let i=0;i<900&&out.length<64;i++){const x=25+hsh(i,1,31)*29,z=-194+hsh(i,2,31)*28;
+  if(storeStuff.some(b=>x>b[0]-.3&&x<b[1]+.3&&z>b[2]-.3&&z<b[3]+.3))continue;if(route.some((p,k)=>k&&seg([x,z],route[k-1],p)<1.2))continue;
+  if(out.some(q=>Math.hypot(q.x-x,q.z-z)<1.25))continue;out.push({x,z,a:hsh(i,3,31)*6.28,k:i%5,in:false,flat:false})}return out})();
+function resetStalk(all){if(all)ZF['پرهام']=ZF['مهدی']=0;Object.assign(STK,{x:44,z:-180,a:-Math.PI/2,s:'eat',t:0,noise:0,path:[],last:null});for(const q of SNACKS)q.in=q.flat=false;if(all){STK.cd=0;STK.quiet=true;BAT.s='none'}}
+function zapSound(){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.type='square';o.frequency.value=95;l.frequency.value=37;lg.gain.value=70;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g);g.connect(ac.destination);o.start();l.start();o.stop(t+1.2);l.stop(t+1.2)}
+function crunchSound(){if(!ac)return;const n=ac.sampleRate*.22|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2)*(Math.random()<.35?1:.15);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=.9;s.connect(g);g.connect(ac.destination);s.start()}
+function zap(){if(STK.cd>0||STK.s=='kill')return false;STK.cd=13;STK.s='stun';STK.t=0;STK.noise=0;zapSound();navigator.vibrate&&navigator.vibrate([60,40,60,40,120]);if(VRon){for(const h of vr.hands)buzz(h,1,250);note('⚡ برق گرفتش!',2)}else{$('msg').textContent='⚡ برق گرفتش!';flashT=2}return true}
+const reachBeast=()=>stalking()&&Math.hypot(WK.x-STK.x,WK.z-STK.z)<4.2;
+/* ---- the way through the shelves: flood fill out from you ---- */
+const GR=.8,GN=40,blocked=(()=>{const g=new Uint8Array(GN*GN);for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const x=24.4+i*GR,z=-195.6+j*GR;g[j*GN+i]=x>55||z>-165||x<24.8||z<-195||storeStuff.some(b=>x>b[0]-.55&&x<b[1]+.55&&z>b[2]-.55&&z<b[3]+.55)?1:0}return g})();
+const cell=(x,z)=>[Math.max(0,Math.min(GN-1,Math.round((x-24.4)/GR))),Math.max(0,Math.min(GN-1,Math.round((z+195.6)/GR)))];
+function findPath(fx,fz,tx,tz){const[si,sj]=cell(fx,fz),[gi,gj]=cell(tx,tz),dist=new Int16Array(GN*GN).fill(-1),q=[gj*GN+gi];dist[q[0]]=0;
+ for(let h=0;h<q.length;h++){const c=q[h],i=c%GN,j=c/GN|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,z=j+b,n=z*GN+x;if(x<0||z<0||x>=GN||z>=GN||dist[n]>=0||blocked[n])continue;dist[n]=dist[c]+1;q.push(n)}}
+ let i=si,j=sj;const out=[];for(let k=0;k<6;k++){let best=null,bd=dist[j*GN+i]<0?1e9:dist[j*GN+i];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=i+a,z=j+b;if(x<0||z<0||x>=GN||z>=GN)continue;const d=dist[z*GN+x];if(d>=0&&d<bd){bd=d;best=[x,z]}}if(!best)break;[i,j]=best;out.push([24.4+i*GR,-195.6+j*GR])}return out}
+const turnTo=(dx,dz,k)=>{const want=Math.atan2(-dx,dz);STK.a+=Math.atan2(Math.sin(want-STK.a),Math.cos(want-STK.a))*Math.min(1,k)};
+function caught(){STK.s='kill';STK.t=0;const fx=Math.sin(WK.a),fz=-Math.cos(WK.a);STK.x=WK.x+fx*1.9;STK.z=WK.z+fz*1.9;STK.a=Math.atan2(fx,-fz);if(!VRon)WK.pitch=.2;sfx('screech');sfx('crunch');navigator.vibrate&&navigator.vibrate(400);if(VRon)for(const h of vr.hands)buzz(h,1,600)}
+function stalkStep(dt){
+ STK.cd=Math.max(0,STK.cd-dt);
+ if(!stalking()){STK.on=false;STK.last=null;return}
+ STK.on=true;STK.t+=dt;const S=STK,dx=WK.x-S.x,dz=WK.z-S.z,d=Math.hypot(dx,dz),inside=WK.x>24.6;
+ /* noise: hurrying (stick or real steps) and anything crunching under your feet */
+ if(S.last){const m=Math.hypot(WK.x-S.last[0],WK.z-S.last[1]),v=m<1?m/Math.max(dt,.001):0;if(inside&&v>2.9)S.noise+=(v-2.9)*.24*dt;else S.noise-=.1*dt}S.last=[WK.x,WK.z];
+ for(const q of SNACKS){const on=Math.hypot(WK.x-q.x,WK.z-q.z)<.6;if(on&&!q.in){q.flat=true;S.noise+=.6;crunchSound();if(VRon){for(const h of vr.hands)buzz(h,.6,90)}else navigator.vibrate&&navigator.vibrate(60)}q.in=on}
+ S.noise=Math.max(0,Math.min(1,S.noise));
+ if(S.s=='eat'){if(S.noise>.45)turnTo(dx,dz,dt*2);else turnTo(-1,0,dt*1.5);if(inside&&(S.noise>=1||d<2.6)){S.s='alert';S.t=0;sfx('screech')}}
+ else if(S.s=='alert'){turnTo(dx,dz,dt*8);if(S.t>1.1){S.s='chase';S.t=0;S.think=0}}
+ else if(S.s=='chase'){if(!inside){resetStalk();return}
+  S.think-=dt;if(S.think<=0){S.think=.2;S.path=findPath(S.x,S.z,WK.x,WK.z)}
+  let left=(VRon?4.4:5.6)*dt;S.walk+=dt*9;while(left>0){const t=d<2.6||!S.path.length?[WK.x,WK.z]:S.path[0],ex=t[0]-S.x,ez=t[1]-S.z,l=Math.hypot(ex,ez);turnTo(ex,ez,dt*10);if(l<=left){S.x=t[0];S.z=t[1];left-=l;if(!S.path.length)break;S.path.shift()}else{S.x+=ex/l*left;S.z+=ez/l*left;left=0}}
+  if(Math.hypot(WK.x-S.x,WK.z-S.z)<1.5)caught()}
+ else if(S.s=='stun'){if(S.t>6){S.s='chase';S.t=0;S.think=0;sfx('screech')}}
+ else if(S.s=='kill'){$('fade').style.opacity=Math.max(0,Math.min(1,(S.t-1.1)/.6));
+  if(S.t>2.4){resetStalk();if(ST.s=='escape')go('sneak');Object.assign(WK,{x:21.5,z:-180,a:Math.PI/2,pitch:0});$('fade').style.opacity=0;$('msg').textContent='💀 هیولا گرفتت! دوباره از دم در فروشگاه';flashT=4;if(VRon)note('💀 دوباره از دم در',4)}}
+}
+/* ---- the beast itself: blue, upright, built in limbs so it can move ---- */
+let beast=null;
+function buildBeast(){const skin=0x1c5fc4,dark=0x0e3478,belly=0x4f8fe0,blood=0x8c0a10,nail=0x08070a,tooth=0xe8e2c8,part=f=>{const m=new Fast(1.2);f(m);return m.build()};
+ const claw=(m,x,y,z,dx,dy,dz,len,r)=>{let p=[x,y,z];for(let i=0;i<4;i++){const k=(i+1)/4,q=[x+dx*len*k,y+dy*len*k,z+dz*len*k+len*.22*k*k];bar(m,p,q,r*(1-k*.8),nail,8);p=q}};
+ const fur=(m,cx,cy,cz,rx,ry,rz,n,len,seed)=>{for(let i=0;i<n;i++){const u=hsh(i,1,seed)*TAU,v=Math.acos(2*hsh(i,2,seed)-1),nx=Math.sin(v)*Math.cos(u),ny=Math.cos(v),nz=Math.sin(v)*Math.sin(u),p=[cx+nx*rx,cy+ny*ry,cz+nz*rz],l=len*(.4+hsh(i,3,seed));bar(m,p,[p[0]+nx*l*.6,p[1]+ny*l*.6-l*.6,p[2]+nz*l*.6],.012,hsh(i,4,seed)<.6?dark:0x071a44,4)}};
+ const torso=part(m=>{fur(m,0,2.55,.02,.67,.41,.39,620,.15,11);fur(m,0,2.18,.06,.42,.47,.33,260,.12,12);for(let i=0;i<7;i++){const x=(hsh(i,7,3)-.5)*.8,y=2.05+hsh(i,8,3)*.6;bar(m,[x,y,.43],[x+.09,y-.18,.43],.012,blood,6)}m.blob(0,1.75,0,.36,.3,.28,dark,.8,32,20);m.blob(0,2.18,.06,.42,.48,.34,skin,.8,40,28);m.blob(0,2.55,.02,.68,.42,.4,skin,.75,40,28);m.blob(0,2.05,.3,.26,.42,.14,belly,1,28,18);
+  for(let r=0;r<4;r++)for(const s of[-1,1])bar(m,[s*.06,2.45-r*.15,.42-r*.01],[s*(.42-r*.03),2.55-r*.17,.26],.035,belly);
+  for(let i=0;i<9;i++){const y=1.75+i*.13,z=-.28-Math.sin(i/8*3.1)*.14;bar(m,[0,y,z],[0,y+.12,z-.3],.045*(1-i*.02),nail,7)}
+  m.blob(0,2.9,.12,.2,.24,.2,skin,1,24,16);for(let i=0;i<26;i++)m.blob((hsh(i,1,7)-.5)*1.1,2+hsh(i,2,7)*.8,.3+hsh(i,3,7)*.1,.035,.035,.03,i%3?dark:blood,1,8,6)});
+ const head=part(m=>{fur(m,0,.24,-.05,.33,.35,.3,200,.14,13);m.blob(0,.22,.02,.34,.36,.33,skin,.85,40,28);m.blob(0,.34,.2,.3,.1,.16,dark,.7,24,16);
+  for(const s of[-1,1]){m.blob(s*.13,.24,.31,.075,.05,.035,0x14040a,1,16,10);m.blob(s*.13,.24,.34,.045,.034,.02,0xfff25a,1,14,10);m.blob(s*.13,.24,.358,.008,.03,.008,nail,1,8,6);
+   bar(m,[s*.2,.45,0],[s*.42,.72,-.04],.075,dark);bar(m,[s*.42,.72,-.04],[s*.4,.98,.1],.035,nail);m.blob(s*.36,.14,-.02,.05,.16,.08,dark,1,14,10)}
+  m.blob(0,.02,.22,.25,.12,.16,0x23030a,.8,24,14);for(let i=0;i<9;i++){const x=(i-4)*.052,z=.38-Math.abs(i-4)*.012;bar(m,[x,.09,z],[x,.09-(.1+(i%2)*.06),z+.01],.02,tooth,6)}
+  m.blob(0,.16,.34,.04,.04,.03,dark,1,12,8)});
+ const jaw=part(m=>{m.blob(0,-.09,.18,.27,.08,.21,skin,.7,28,16);m.blob(0,-.05,.2,.22,.05,.17,0x3a0610,.8,20,12);for(let i=0;i<8;i++){const x=(i-3.5)*.056,z=.35-Math.abs(i-3.5)*.012;bar(m,[x,-.05,z],[x,-.05+(.08+(i%2)*.05),z+.01],.018,tooth,6)}
+  m.blob(0,-.14,.34,.12,.07,.04,blood,1,14,10);for(let i=0;i<5;i++)bar(m,[(i-2)*.06,-.16,.34],[(i-2)*.065,-.26-hsh(i,2,3)*.14,.34],.012,blood,6)});
+ const arm=s=>part(m=>{fur(m,0,0,0,.2,.2,.2,110,.14,14);fur(m,s*.18,-.95,.07,.11,.3,.11,90,.12,15);m.blob(0,0,0,.2,.2,.2,skin,1,24,16);bar(m,[0,0,0],[s*.16,-.62,-.04],.13,skin,16);m.blob(s*.16,-.62,-.04,.13,.13,.13,dark,1,16,12);bar(m,[s*.16,-.62,-.04],[s*.2,-1.22,.16],.105,skin,16);
+  bar(m,[s*.188,-1.02,.096],[s*.2,-1.24,.17],.112,blood,16);m.blob(s*.2,-1.34,.2,.16,.14,.1,blood,.7,24,16);
+  for(let f=0;f<4;f++){const x=s*.2+(f-1.5)*.085;bar(m,[x,-1.4,.22],[x,-1.56,.3],.033,blood);claw(m,x,-1.56,.3,0,-1,.15,.34,.028)}
+  bar(m,[s*.08,-1.32,.22],[s*.0,-1.44,.34],.038,blood);claw(m,s*.0,-1.44,.34,-s*.25,-.8,.5,.24,.03);
+  for(let i=0;i<7;i++){const x=s*.2+(hsh(i,4,9)-.5)*.25;bar(m,[x,-1.42,.24],[x,-1.55-hsh(i,5,9)*.2,.24],.01,blood,6)}});
+ const leg=s=>part(m=>{m.blob(0,0,0,.2,.2,.2,dark,1,20,14);bar(m,[0,0,0],[s*.06,-.7,.14],.16,skin,16);m.blob(s*.06,-.7,.14,.13,.13,.13,dark,1,16,12);bar(m,[s*.06,-.7,.14],[s*.08,-1.32,-.1],.1,skin,16);
+  m.blob(s*.09,-1.4,.08,.17,.09,.3,dark,.6,24,14);for(let f=0;f<3;f++){const x=s*.09+(f-1)*.1;claw(m,x,-1.4,.34,0,-.25,1,.18,.035)}});
+ const bag=part(m=>{m.blob(0,0,0,.2,.26,.11,0xd8262f,.55,28,20);m.blob(0,.02,.1,.12,.1,.025,0xf7d64a,1,18,12);for(let i=0;i<7;i++)m.blob((hsh(i,1,2)-.5)*.24,.28+hsh(i,2,2)*.06,(hsh(i,3,2)-.5)*.1,.07,.015,.055,0xf2c14e,.8,10,6)});
+ return beast={torso,head,jaw,armL:arm(-1),armR:arm(1),legL:leg(-1),legR:leg(1),bag}}
+let shelfM=null;
+function buildLoot(){const m=new Fast(1),C=[0xd8262f,0xf2a31b,0x2f6fd6,0x2e9a4f,0x8a3fbf];
+ for(const q of SNACKS){const c=Math.cos(q.a),s=Math.sin(q.a),col=C[q.k];m.blob(q.x,.45,q.z,.3,.09,.3,col,.45,16,8);m.blob(q.x,.54,q.z,.14,.02,.14,0xf7d64a,1,10,6);
+  for(let i=0;i<5;i++)m.blob(q.x+Math.cos(q.a+i*1.3)*(.34+i*.03),.36,q.z+Math.sin(q.a+i*1.3)*.34,.07,.018,.055,0xf2c14e,.8,8,6)}
+ const snacks=m.build(),t=new Fast(1);t.blob(LAV.x,.8,LAV.z,.95,.46,.5,0x8a5a2e,.12,20,12);t.blob(LAV.x,1.29,LAV.z,1.05,.05,.58,0xe0bc55,.12,20,8);bar(t,[LAV.x+.9,1.3,LAV.z-.4],[LAV.x+.9,2.5,LAV.z-.4],.04,0xc9a13b);t.blob(LAV.x+.6,2.45,LAV.z-.4,.34,.2,.03,0xffd23f,.3,20,12);
+ const stand=t.build(),r=new Fast(1);for(let i=0;i<9;i++){const x=(i%3-1)*.34,y=(i/3|0)*.075,c=i%2?0x6e0d24:0x8e1630;r.blob(x,y,0,.15,.03,.24,c,.2,18,8);r.blob(x,y+.031,0,.1,.006,.17,0xb5324a,.2,12,6);r.blob(x,y+.036,.08,.07,.004,.04,0xf4f1ea,.3,8,4)}
+ return shelfM={snacks,stand,rolls:r.build()}}
+const parts=(p,M)=>{for(const q of p)draw(q,M)};
+function drawStalk(VP,eye){
+ if(!STALKS.includes(ST.s)&&ST.s!='errand')return;
+ const B=beast||buildBeast(),L=shelfM||buildLoot(),S=STK,t=performance.now()/1000,old=useHouseProg(VP,eye,[Math.min(50,Math.max(30,S.x)),5.2,S.z],mTex);
+ parts(L.stand,I);for(const q of L.snacks)draw(q);
+ if(ST.s=='sneak'||ST.s=='errand')parts(L.rolls,model(LAV.x-.15,1.37,LAV.z,0));
+ const eat=S.s=='eat',run=S.s=='chase',stun=S.s=='stun',kill=S.s=='kill',j=stun?()=>(Math.random()-.5)*.14:()=>0;
+ if(stun)gl.uniform3f(HU.tint,...(Math.random()<.45?[2.4,2.6,3]:[1,1,1.3]));
+ const step=run?Math.sin(S.walk):0,breathe=Math.sin(t*2.2)*.03,lean=run?.3:eat?.16:kill?.2:.05;
+ const root=chain(model(S.x+j(),.34+(run?Math.abs(step)*.08:0)-(kill?1.15:0),S.z+j(),S.a),scaleM(1.02)),hips=chain(root,trans(0,1.55,0),rotX(lean+j()*.4),trans(0,-1.55,0));
+ parts(B.torso,chain(hips,trans(0,breathe,0)));
+ const head=chain(hips,trans(j(),3.02+breathe,.18),rotX(eat?.3+Math.sin(t*3.1)*.08:-.25),rotZ(j()));
+ parts(B.head,head);parts(B.jaw,chain(head,trans(0,.02,0),rotX(eat?Math.abs(Math.sin(t*7))*.35:kill?.8:run||S.s=='alert'?.45+Math.sin(t*11)*.15:stun?Math.abs(Math.sin(t*31))*.5:.05)));
+ for(const s of[-1,1]){const feed=eat?Math.max(0,Math.sin(t*2.6+(s>0?0:3.14))):0,swing=eat?-.5-feed*1.45:run?-1.25+Math.sin(S.walk+(s>0?3.14:0))*.45:kill?-2+Math.sin(t*14+s)*.3:S.s=='alert'?-2.4:stun?Math.sin(t*37+s)*.3:-.25;
+  const A_=chain(hips,trans(s*.68,2.7+breathe,0),rotZ(s*(S.s=='alert'?.5:.12)+j()),rotX(swing));parts(s<0?B.armL:B.armR,A_);
+  if(eat&&s<0)parts(B.bag,chain(A_,trans(-.2,-1.55,.26),rotX(1.2)));
+  parts(s<0?B.legL:B.legR,chain(root,trans(s*.26,1.6,0),rotX(run?s*step*.7:0)))}
+ gl.uniform3f(HU.tint,1,1,1);
+ if(stun){gl.uniform3f(HU.tint,2,2.6,3.4);handMeshes();for(let k=0;k<14;k++){let p=[S.x+(Math.random()-.5)*1.7,1+Math.random()*3,S.z+(Math.random()-.5)*1.7];for(let n=0;n<5;n++){const q=p.map(v=>v+(Math.random()-.5)*.4);for(let m=0;m<4;m++)for(const g of dotM)draw(g,chain(trans(...q.map((v,i)=>p[i]+(v-p[i])*m/4)),scaleM(.028)));p=q}}gl.uniform3f(HU.tint,1,1,1)}
+ endHouseProg(old)}
+/* ---- the baton: built in real metres, pointing along -z like a controller grip ---- */
+let batM=null;
+function buildBaton(){const part=(m,f)=>{f(m);return m.build()};const body=part(new Fast(1),m=>{bar(m,[0,0,.09],[0,0,-.09],.021,0x17181c,16);for(let i=0;i<6;i++)bar(m,[0,0,.065-i*.026],[0,0,.052-i*.026],.0235,0x3a3d45,16);
+  m.blob(0,0,.095,.026,.026,.016,0xc9ced6,1,16,10);bar(m,[0,0,-.09],[0,0,-.12],.032,0xc9a13b,18);bar(m,[0,0,-.12],[0,0,-.6],.016,0x9aa4b2,14);m.blob(.022,0,-.05,.008,.008,.014,0xd8262f,1,10,8);
+  bar(m,[0,0,-.6],[0,0,-.63],.027,0x23252b,14);for(const s of[-1,1]){bar(m,[s*.016,0,-.62],[s*.02,0,-.68],.0055,0xe6ebf2,8);m.blob(s*.02,0,-.682,.008,.008,.008,0xe6ebf2,1,8,6)}});
+ const glow=part(new Fast(1),m=>{for(let i=0;i<5;i++)bar(m,[0,0,-.18-i*.085],[0,0,-.205-i*.085],.022,0x3fd8ff,14)});return batM={body,glow}}
+function drawBatonAt(VP,eye,M){const B=batM||buildBaton(),old=useHouseProg(VP,eye,[eye[0]+2,eye[1]+3,eye[2]+2],mTex),ready=STK.cd<=0;
+ parts(B.body,M);gl.uniform3f(HU.tint,...(ready?[1.6,1.7,1.8]:[.25,.25,.3]));parts(B.glow,M);gl.uniform3f(HU.tint,1,1,1);
+ if(ready){handMeshes();gl.uniform3f(HU.tint,2,2.6,3.4);const t=performance.now()/1000;for(let i=1;i<6;i++){const u=i/6;for(const g of dotM)draw(g,chain(M,trans((u-.5)*.038,Math.sin(t*40+i*2.3)*.008,-.682),scaleM(.0028)))}gl.uniform3f(HU.tint,1,1,1)}
+ endHouseProg(old)}
+/* where Mehdi holds it out to you */
+const offerM=()=>{const x=MH.x-Math.sin(MH.a)*1.05,z=MH.z+Math.cos(MH.a)*1.05;return chain(model(x,1.55,z,MH.a+Math.PI/2),rotX(.25),scaleM(SC))};
+function drawBaton(VP,eye){
+ if(ST.s=='reward'&&WK.place=='home'&&mode=='foot'&&BAT.s=='offer')drawBatonAt(VP,eye,offerM());
+ if(mode!='foot'||ST.s!='armed')return;
+ if(VRon){const M=batonMatrix();if(M)drawBatonAt(VP,eye,M)}
+ else{const fx=Math.sin(WK.a),fz=-Math.cos(WK.a),rx=Math.cos(WK.a),rz=Math.sin(WK.a),jab=STK.cd>12.5?.5:0;gl.depthRange(0,.05);
+  drawBatonAt(VP,eye,chain(model(eye[0]+fx*(1.15+jab)+rx*.55,eye[1]-.55+WK.pitch*1.1,eye[2]+fz*(1.15+jab)+rz*.55,WK.a),rotX(.3),scaleM(SC*1.15)));gl.depthRange(0,.9)}}
+/* in the headset you really hold it: grip to take it, open your hand to let go */
+function batonMatrix(){if(BAT.s=='offer'||BAT.s=='none')return null;
+ if(BAT.s=='held'){const h=vr.hands.find(q=>q.s==BAT.hand);if(!h)return null;return chain(vr.rig,h.M||chain(model(h.palm[0],h.palm[1],h.palm[2],vr.head?vr.head.yaw:0),rotX(.35)))}
+ if(BAT.s=='belt'){if(!vr.head)return null;const p=ahead(vr.head,vr.panelA,.12,-.6,.3);return chain(vr.rig,model(p[0],p[1],p[2],vr.panelA),rotX(-1.25))}
+ return chain(model(BAT.p[0],BAT.p[1],BAT.p[2],BAT.yaw),scaleM(SC))}
+function batonStep(dt){BAT.was=BAT.was||{};
+ if(mode!='foot'){if(BAT.s=='held'||BAT.s=='floor')BAT.s='belt';return}
+ const M=batonMatrix()||(BAT.s=='offer'?offerM():null),along=M?[.05,-.15,-.3,-.45,-.6].map(z=>tp(M,[0,0,z])):[];
+ for(const h of vr.hands){const squeeze=h.grip>.5,fresh=squeeze&&!BAT.was[h.s];BAT.was[h.s]=squeeze;
+  if(BAT.s=='held'&&BAT.hand==h.s){if(h.grip<.3){ /* let go: back on your belt if you put it at your hip, otherwise it drops */
+     const belt=vr.head&&h.palm[1]<vr.head.p[1]-.42&&Math.hypot(h.palm[0]-vr.head.p[0],h.palm[2]-vr.head.p[2])<.42;
+     if(belt)BAT.s='belt';else{const p=tp(vr.rig,h.palm);BAT.s='floor';BAT.p=p;BAT.yaw=WK.a;BAT.vy=0;BAT.t=0}buzz(h,.3,40)}}
+  else if(fresh&&BAT.s!='held'&&BAT.s!='none'){const p=tp(vr.rig,h.palm);if(along.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])<(BAT.s=='belt'?.28:.6))){if(BAT.s=='offer'){go('armed');note('⚡ مال خودت شد',3)}BAT.s='held';BAT.hand=h.s;buzz(h,.7,80);sfx('gulp')}}
+  if(fresh&&ST.s=='sneak'&&WK.place=='store'){const p=tp(vr.rig,h.palm);if(Math.hypot(p[0]-LAV.x,p[2]-LAV.z)<1.1&&p[1]<2.4){go('escape');buzz(h,.7,80);note('🍬 لواشک برداشتی',3)}}}
+ if(BAT.s=='floor'){BAT.t+=dt;if(BAT.p[1]>.42){BAT.vy-=13*dt;BAT.p[1]=Math.max(.42,BAT.p[1]+BAT.vy*dt)}if(BAT.t>8||Math.hypot(BAT.p[0]-WK.x,BAT.p[2]-WK.z)>14)BAT.s='belt'}
+ if(BAT.s=='held'){const H=batonMatrix();if(H){const tip=tp(H,[0,0,-.68]),near=(x,z,r)=>Math.hypot(tip[0]-x,tip[2]-z)<r&&tip[1]>.5&&tip[1]<2.9;
+  if(STK.cd<=0)for(const n of zappable())if(near(n.x,n.z,.65)){zapNpc(n);for(const h of vr.hands)if(h.s==BAT.hand)buzz(h,1,250);break}
+  if(STK.cd<=0)for(const[name,x,z]of friends())if(near(x,z,.7)){if(zapFriend(name))for(const h of vr.hands)if(h.s==BAT.hand)buzz(h,1,250);break}}}
+ if(BAT.s=='held'&&stalking()&&STK.cd<=0){const H=batonMatrix();if(H){const tip=tp(H,[0,0,-.68]),mid=tp(H,[0,0,-.45]);for(const p of[tip,mid])if(Math.hypot(p[0]-STK.x,p[2]-STK.z)<1.15&&p[1]>.5&&p[1]<4.2){zap();break}}}}
+/* ---- the story buttons and lines ---- */
+function action3(){const s=ST.s,store=WK.place=='store';
+ if(!VRon&&s=='armed'&&STK.cd<=0){const n=zappable().find(n=>hDist(n.x,n.z)<3.4);if(n)return['⚡ شوک بزن',()=>zapNpc(n)];const f=friends().find(f=>hDist(f[1],f[2])<3.4);if(f)return['⚡ شوک به '+f[0],()=>zapFriend(f[0])]}
+ if(!VRon&&s=='armed'&&STK.cd<=0&&reachBeast()&&STK.s!='kill')return['⚡ شوک بزن',zap];
+ if(s=='crave'&&hDist(MH.x,MH.z)<4)return['👍 قبوله، میارم',()=>goEp('promise')];
+ if(s=='sneak'&&store&&hDist(LAV.x,LAV.z)<2.6)return['🍬 لواشک‌ها رو بردار',()=>go('escape')];
+ if(s=='give'&&!store&&hDist(MH.x,MH.z)<3.8)return['🍬 لواشک‌ها رو بده به مهدی',()=>goEp('reward')];
+ if(s=='reward'&&!VRon&&hDist(MH.x,MH.z)<4.2)return['🤲 وسیله رو بگیر',()=>{BAT.s='belt';go('armed')}];
+ return null}
+function line3(){const s=ST.s,t=ST.t,M_='مهدی',me='من';
+ if(s=='crave')return t<1?false:[M_,'داداش! یادم رفته از فروشگاه لواشک بیارم، خیلی هوس کردم. می‌تونی برام بیاری؟'];
+ if(s=='promise')return t<1.6?[me,'باشه، قبوله.']:[M_,'دمت گرم! جبران می‌کنم.'];
+ if(s=='errand')return t<5&&WK.place=='home'?[M_,'در رو باز کردم. برو، منتظرتم.']:false;
+ if(s=='sneak'&&WK.place=='store')return STK.s=='chase'?['❗','دیدت! فرار کن!']:t<7?[me,'یا خدا... یه هیولای آبی! باید آروم برم و پا روی خوراکی‌ها نذارم. لواشک‌ها ته فروشگاهن.']:false;
+ if(s=='escape'&&WK.place=='store')return STK.s=='chase'?['❗','دیدت! فرار کن!']:t<4?[me,'برداشتم. حالا آروم تا دم در.']:false;
+ if(s=='give'&&WK.place=='home')return[M_,'آوردی داداش؟ بده ببینم!'];
+ if(s=='reward')return[M_,'دمت گرم! اینم جبرانش. بزنی به هیولا، ۶ ثانیه برق می‌گیردش. '+(VRon?'با دکمهٔ Grip بگیرش.':'بگیرش.')];
+ if(s=='armed'&&WK.place=='home')return t<6?[M_,'حواست باشه، هر ۱۳ ثانیه یه بار کار می‌کنه.']:false;
+ return false}
+function story3(dt){const s=ST.s,t=ST.t,face=()=>{MH.a=Math.atan2(-(WK.x-MH.x),WK.z-MH.z)};
+ if(s=='morning'){if(t>11){MH.sit=false;send(MH,[29.3,-419.2]);goEp('crave')}}
+ else if(s=='crave'){if(WK.place=='home'){if(!follow(MH,dt,3)){}else if(hDist(MH.x,MH.z)>2.4){const kitchen=WK.x>39.6&&MH.x<39.6;send(MH,...(kitchen?[[39,-425.9],[41,-425.9]]:[[WK.x+(MH.x-WK.x)/hDist(MH.x,MH.z)*2.1,WK.z+(MH.z-WK.z)/hDist(MH.x,MH.z)*2.1]]))}else face()}}
+ else if(s=='promise'){face();if(t>4.5){send(MH,[29.3,-419.2],[CHAIR.m[0],CHAIR.m[1]]);EX.lock=0;EX.door=-1.5;goEp('errand')}}
+ else if(['errand','sneak','escape','return','give','armed'].includes(s)){if(!MH.sit&&follow(MH,dt,2.4)){MH.sit=true;MH.a=0}}
+ else if(s=='reward'){MH.sit=false;MH.x=29.9;MH.z=-418.9;face();if(BAT.s=='none')BAT.s='offer'}}
+/* flat screen: noise bar, quiet-walk switch and the baton's charge */
+function stalkHUD(){const on=stalking(),e=$('stealth'),b=$('quiet');e.style.display=on?'block':'none';b.style.display=on&&!VRon?'block':'none';if(!on)return;
+ const n=Math.round(STK.noise*100);e.innerHTML='<div>'+(STK.s=='chase'?'❗ هیولا دنبالته':STK.s=='stun'?'⚡ برق‌گرفته: '+fa(Math.max(1,Math.ceil(6-STK.t))):'🔊 سر و صدا')+'</div><div class="bar"><i style="width:'+n+'%;background:'+(n>55?'#ff3b30':'#39d98a')+'"></i></div>'+(ST.s=='armed'?'<div>'+(STK.cd>0?'⚡ شارژ: '+fa(Math.ceil(STK.cd)):'⚡ آماده')+'</div>':'');
+ b.textContent=STK.quiet?'🤫 آروم':'🏃 تند';b.classList.toggle('on',STK.quiet)}
+$('quiet').onclick=()=>{STK.quiet=!STK.quiet};
+addEventListener('keydown',e=>{if(e.code=='KeyC')STK.quiet=!STK.quiet});
+
+/* ================= an ordinary game pad (Xbox, PlayStation, Bluetooth) without a headset ================= */
+const PAD={gas:0,brk:0,steer:0,fw:0,side:0,nitro:0,prev:[],seen:false};
+function padStep(dt){PAD.gas=PAD.brk=PAD.steer=PAD.fw=PAD.side=PAD.nitro=0;
+ let g=null;try{g=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected&&p.mapping!='xr-standard')}catch(e){}if(!g){PAD.prev=[];return}
+ const down=i=>!!g.buttons[i]?.pressed,hit=i=>down(i)&&!PAD.prev[i],val=i=>g.buttons[i]?.value||0,dz=i=>{const v=g.axes[i]||0;return Math.abs(v)<.15?0:v};
+ if(!PAD.seen){PAD.seen=true;flashT=3;flash='🎮 دسته وصل شد';$('msg').textContent=flash}
+ if(mode=='menu'){if(hit(0))start('free');else if(hit(1))start('race');else if(hit(14)||hit(15))$('colors').children[(myCol+(hit(15)?1:COLORS.length-1))%COLORS.length].click()}
+ else if(hit(9))menu();
+ else if(mode=='foot'){PAD.side=dz(0)+(down(15)?1:0)-(down(14)?1:0);PAD.fw=-dz(1)+(down(12)?1:0)-(down(13)?1:0);
+  WK.a+=dz(2)*2.6*dt;WK.pitch=Math.max(-.8,Math.min(.8,WK.pitch-dz(3)*1.8*dt));
+  if(hit(0)||hit(2)){const a=action();if(a)a[1]()}if(hit(3))enterCar();if(hit(1))STK.quiet=!STK.quiet}
+ else{PAD.gas=val(7)>.15||down(0);PAD.brk=val(6)>.15||down(2);PAD.steer=dz(0)+(down(15)?1:0)-(down(14)?1:0);PAD.nitro=down(5)||down(1);if(hit(3))exitCar()}
+ PAD.prev=g.buttons.map(b=>b.pressed)}
 
 let last=performance.now(),hudT=0;
 let due=0;
@@ -2259,7 +2513,7 @@ function loop(now){requestAnimationFrame(loop);
  /* cap at 60 on 90/120 Hz screens */
  if(now<due-2)return;due=Math.max(due+1000/60,now+1000/60-6);
  if(mode!='menu'&&eat<0)adapt(now-last);
- const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;update(dt);render(dt);hudT+=dt;if(hudT>.08){hud();hudT=0}}
+ const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;padStep(dt);update(dt);if(mode=='foot'&&ST.s=='armed')npcStep(dt);render(dt);hudT+=dt;if(hudT>.08){hud();hudT=0}}
 const hot=window.claude?.hot;
 hot?.snapshot(()=>({myCol}));
 const boot=d=>{if(d&&d.myCol)$('colors').children[d.myCol].click();requestAnimationFrame(loop)};
